@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Huss Tracker | Dashboard</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="dashboard">
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="index.html"><span class="logo">&#8369;</span><span class="name">Huss Tracker</span></a>
+      <nav class="links" aria-label="Main navigation">
+        <a class="active" href="index.html" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="add.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Add expense</span>
+        </a>
+        <a href="expenses.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+          <span>Expenses</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="stack">
+
+      <!-- Budget warning bar -->
+      <section class="hero">
+        <p class="hero-label" id="heroLabel">Loading...</p>
+        <p class="hero-num" id="heroAmount">&#8369;0.00</p>
+        <span class="status" id="status" hidden></span>
+        <div class="bar" id="barTrack" role="progressbar" aria-label="Allowance used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="bar-fill" id="allowanceBar"></div>
+        </div>
+        <p class="hero-note" id="heroNote"></p>
+
+        <form class="allowance-form" id="allowanceForm">
+          <input type="number" id="allowanceInput" min="0" step="0.01" placeholder="Monthly allowance (&#8369;)" aria-label="Monthly allowance" required>
+          <button class="btn" type="submit">Save allowance</button>
+        </form>
+      </section>
+
+      <!-- Daily budget suggestion -->
+      <section class="card daily">
+        <div>
+          <h2>Daily budget</h2>
+          <p class="daily-num"><span id="dailyAmount">&#8369;0.00</span><small id="dailyUnit"> a day</small></p>
+        </div>
+        <p class="daily-note" id="dailyNote">Loading...</p>
+      </section>
+
+      <!-- Weekly chart -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Last 7 days</h2>
+          <p class="wk-sum">
+            <span>Total <strong id="weekTotal">&#8369;0.00</strong></span>
+            <span>Average <strong id="weekAvg">&#8369;0.00</strong> a day</span>
+          </p>
+        </div>
+        <div class="week" id="weekChart"></div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <h2>Spending by category</h2>
+          <div class="brk" id="breakdown"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Recent expenses</h2>
+            <a href="expenses.html">See all</a>
+          </div>
+          <ul class="list" id="recent"><li class="empty">Loading...</li></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

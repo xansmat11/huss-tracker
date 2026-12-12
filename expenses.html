@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Huss Tracker | Expenses</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="expenses">
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="index.html"><span class="logo">&#8369;</span><span class="name">Huss Tracker</span></a>
+      <nav class="links" aria-label="Main navigation">
+        <a href="index.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="add.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Add expense</span>
+        </a>
+        <a class="active" href="expenses.html" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+          <span>Expenses</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <h1>Expenses</h1>
+      <p class="sub">Search, filter, edit, or delete your recorded expenses.</p>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>All transactions</h2>
+        <a class="btn" href="add.html">Add expense</a>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Search by description" aria-label="Search expenses" autocomplete="off">
+        <div class="chips" id="filters" aria-label="Filter expenses by category"></div>
+      </div>
+
+      <ul class="list" id="list" aria-live="polite"><li class="empty">Loading...</li></ul>
+
+      <div class="summary">
+        <span id="count">0 expenses</span>
+        <strong id="total">&#8369;0.00</strong>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">Delete expense</h2>
+    <p id="confirmText"></p>
+    <div class="dialog-actions">
+      <form method="dialog"><button class="btn ghost" type="submit">Keep it</button></form>
+      <button class="btn danger" id="confirmDelete" type="button">Delete</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
