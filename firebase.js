@@ -4,6 +4,7 @@ import {
   getFirestore, collection, addDoc, getDocs,
   doc, updateDoc, deleteDoc, onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = {
   // paste YOUR values from the Firebase console here
@@ -17,4 +18,5 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
+export const auth = getAuth(app);
 export { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot };

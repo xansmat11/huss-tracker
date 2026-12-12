@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Huss Tracker | Dashboard</title>
+  <title>Dashboard | Allowance Tracker</title>
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="dashboard">
+<body data-page="dashboard" data-auth="pending">
   <header class="topbar">
     <div class="wrap nav">
-      <a class="brand" href="index.html"><span class="logo">&#8369;</span><span class="name">Huss Tracker</span></a>
+      <a class="brand" href="index.html"><span class="logo">&#8369;</span><span class="name">Allowance Tracker</span></a>
       <nav class="links" aria-label="Main navigation">
         <a class="active" href="index.html" aria-current="page">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
@@ -28,6 +28,10 @@
           <span>Expenses</span>
         </a>
       </nav>
+      <div class="user" id="userBox" hidden>
+        <span class="user-name" id="userName"></span>
+        <button class="icon-btn" id="signOutBtn" type="button">Sign out</button>
+      </div>
     </div>
   </header>
 

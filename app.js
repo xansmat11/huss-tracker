@@ -1,10 +1,14 @@
 // app.js: shared logic for dashboard, add/edit, and expenses pages
 import {
-  db, collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot
+  db, auth, collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot
 } from "./firebase.js";
 import {
-  setDoc, getDoc
+  setDoc, getDoc, query, where
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {
+  onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signInWithPopup, GoogleAuthProvider, signOut, sendPasswordResetEmail, updateProfile
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 /* ---------- Constants ---------- */
 const CATEGORIES = [
@@ -18,7 +22,13 @@ const CATEGORIES = [
 const WARN_AT = 80; // percent of allowance spent before the bar turns yellow
 
 const expensesRef = collection(db, "expenses");
-const allowanceRef = doc(db, "settings", "allowance");
+
+// The signed-in user. Every expense stores their uid, and each person has their
+// own allowance document (settings/<uid>), so every tracker stays separate.
+let user = null;
+let authBusy = false; // true while a sign-in or sign-up is finishing on the login page
+const myExpenses = () => query(expensesRef, where("uid", "==", user.uid));
+const myAllowance = () => doc(db, "settings", user.uid);
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -108,7 +118,7 @@ function showError(err) {
 // Live list of expenses, newest first
 function watchExpenses(callback) {
   return onSnapshot(
-    expensesRef,
+    myExpenses(),
     (snap) => {
       const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       list.sort(
@@ -292,7 +302,7 @@ function initDashboard() {
   watchExpenses((list) => { expenses = list; loaded.expenses = true; render(); });
 
   onSnapshot(
-    allowanceRef,
+    myAllowance(),
     (snap) => {
       allowance = snap.exists() ? Number(snap.data().amount) || 0 : 0;
       loaded.allowance = true;
@@ -311,7 +321,7 @@ function initDashboard() {
       return;
     }
     try {
-      await setDoc(allowanceRef, { amount });
+      await setDoc(myAllowance(), { amount, uid: user.uid });
       toast("Allowance saved");
     } catch (err) {
       showError(err);
@@ -404,7 +414,7 @@ async function initAdd() {
       if (id) {
         await updateDoc(doc(db, "expenses", id), data);
       } else {
-        await addDoc(expensesRef, { ...data, createdAt: Date.now() });
+        await addDoc(expensesRef, { ...data, uid: user.uid, createdAt: Date.now() });
       }
       location.href = "expenses.html";
     } catch (err) {
@@ -493,8 +503,163 @@ function initExpenses() {
   watchExpenses((list) => { expenses = list; render(); });
 }
 
-/* ---------- Start the right page ---------- */
+/* ---------- Sign in / Sign up page ---------- */
+function authMessage(err) {
+  const messages = {
+    "auth/invalid-credential": "That email or password is not right.",
+    "auth/wrong-password": "That email or password is not right.",
+    "auth/user-not-found": "That email or password is not right.",
+    "auth/invalid-email": "Enter a valid email address.",
+    "auth/missing-email": "Enter your email address.",
+    "auth/missing-password": "Enter your password.",
+    "auth/email-already-in-use": "That email already has an account. Try signing in instead.",
+    "auth/weak-password": "Use a password with at least 6 characters.",
+    "auth/too-many-requests": "Too many attempts. Wait a few minutes and try again.",
+    "auth/network-request-failed": "Can't reach Firebase. Check your internet connection.",
+    "auth/operation-not-allowed": "This sign-in method isn't turned on in Firebase yet.",
+    "auth/unauthorized-domain": "This website's address isn't authorized in Firebase Authentication yet.",
+    "auth/popup-blocked": "Your browser blocked the Google pop-up. Allow pop-ups and try again."
+  };
+  return messages[err && err.code] || "Something went wrong. Please try again.";
+}
+
+function initLogin() {
+  let mode = "signin"; // "signin" or "signup"
+  const msgBox = $("authMsg");
+
+  function setMessage(text, ok = false) {
+    msgBox.textContent = text;
+    msgBox.hidden = !text;
+    msgBox.className = "form-msg " + (ok ? "ok" : "error");
+  }
+
+  function setMode(next) {
+    mode = next;
+    const signup = next === "signup";
+    $("authTitle").textContent = signup ? "Create your account" : "Welcome back";
+    $("authSub").textContent = signup
+      ? "Your own private tracker, separate from everyone else's."
+      : "Sign in to see your expenses.";
+    $("nameField").hidden = !signup;
+    $("name").required = signup;
+    $("password").autocomplete = signup ? "new-password" : "current-password";
+    $("authSubmit").textContent = signup ? "Create account" : "Sign in";
+    $("forgot").hidden = signup;
+    document.querySelectorAll("#authTabs .pill").forEach((b) =>
+      b.classList.toggle("active", b.dataset.mode === next)
+    );
+    setMessage("");
+  }
+
+  $("authTabs").addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-mode]");
+    if (btn) setMode(btn.dataset.mode);
+  });
+
+  $("authForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    setMessage("");
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    const btn = $("authSubmit");
+    const label = btn.textContent;
+
+    btn.disabled = true;
+    btn.textContent = mode === "signup" ? "Creating account..." : "Signing in...";
+    authBusy = true;
+    try {
+      if (mode === "signup") {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        const name = $("name").value.trim();
+        if (name) await updateProfile(cred.user, { displayName: name });
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+      }
+      location.replace("index.html");
+    } catch (err) {
+      authBusy = false;
+      btn.disabled = false;
+      btn.textContent = label;
+      setMessage(authMessage(err));
+    }
+  });
+
+  $("googleBtn").addEventListener("click", async () => {
+    setMessage("");
+    authBusy = true;
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+      location.replace("index.html");
+    } catch (err) {
+      authBusy = false;
+      if (err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") {
+        setMessage(authMessage(err));
+      }
+    }
+  });
+
+  $("forgot").addEventListener("click", async () => {
+    const email = $("email").value.trim();
+    if (!email) {
+      setMessage("Type your email above first, then tap Forgot password.");
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setMessage("If an account exists for that email, a reset link is on its way.", true);
+    } catch (err) {
+      setMessage(authMessage(err));
+    }
+  });
+
+  setMode("signin");
+}
+
+/* ---------- Signed-in user box (top bar) ---------- */
+function setupUserBox(u) {
+  const box = $("userBox");
+  if (!box) return;
+  $("userName").textContent = u.displayName || u.email || "Account";
+  box.hidden = false;
+  $("signOutBtn").addEventListener("click", async () => {
+    try {
+      await signOut(auth); // the auth listener below sends you back to the login page
+    } catch (err) {
+      showError(err);
+    }
+  });
+}
+
+/* ---------- Auth gate: only signed-in users reach the tracker ---------- */
 const page = document.body.dataset.page;
-if (page === "dashboard") initDashboard();
-else if (page === "add") initAdd();
-else if (page === "expenses") initExpenses();
+let started = false;
+
+onAuthStateChanged(auth, (u) => {
+  if (page === "login") {
+    if (u && !authBusy) {
+      location.replace("index.html");
+      return;
+    }
+    document.body.dataset.auth = "ready";
+    if (!started) {
+      started = true;
+      initLogin();
+    }
+    return;
+  }
+
+  if (!u) {
+    location.replace("login.html");
+    return;
+  }
+
+  user = u;
+  document.body.dataset.auth = "ready";
+  if (started) return;
+  started = true;
+  setupUserBox(u);
+
+  if (page === "dashboard") initDashboard();
+  else if (page === "add") initAdd();
+  else if (page === "expenses") initExpenses();
+});
